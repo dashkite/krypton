@@ -1,5 +1,3 @@
-import * as Fn from "@dashkite/joy/function"
-
 View =
 
   create: ( page, target ) ->
@@ -8,14 +6,15 @@ View =
     view
 
   find: ( page, target ) ->
-    page.views.find ( view ) -> 
+    page.views.find ( view ) ->
       target == view.target
 
   get: ( page, target ) ->
     ( View.find page, target ) ? ( View.create page, target )
 
   selector: ( view ) ->
-    "[data-target='#{ view.target }']"
+    escaped = ( view.target ? "" ).replace /['\\]/g, "\\$&"
+    "[data-target='#{ escaped }']"
 
 
 export default View

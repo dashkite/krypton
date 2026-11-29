@@ -1,5 +1,4 @@
 import * as Fn from "@dashkite/joy/function"
-import * as Time from "@dashkite/joy/time"
 import $ from "@dashkite/zest"
 
 import Page from "./helpers/page"
@@ -28,7 +27,7 @@ Krypton =
       view.initialized = true
 
   event: ( name, handler ) ->
-    Fn.tee ({ initializing, view }) ->
+    Fn.tee ({ view }) ->
       if !view.initialized
         ( $ document )
           .listen name
@@ -39,9 +38,10 @@ Krypton =
 
   failure: ( handler ) -> Krypton.event "failure", handler
 
-  dispose: Fn.tee ({ view, page, initializing }) ->
+  dispose: Fn.tee ({ view, page }) ->
     if !view.initialized
       ( $ View.selector view )
         .hide -> Page.remove page, view
 
 export default Krypton
+export { Krypton, Page, View }

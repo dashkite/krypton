@@ -1,3 +1,4 @@
+import * as Arr from "@dashkite/joy/array"
 import * as Fn from "@dashkite/joy/function"
 
 pages = []
@@ -15,8 +16,8 @@ Page =
     pages.find ( page ) -> page.name == name
 
   get: ( name ) ->
-    ( Page.find name  ) ? ( Page.create name )
-    
+    ( Page.find name ) ? ( Page.create name )
+
   remove: Fn.tee ( page, view ) ->
     Arr.remove view, page.views
 

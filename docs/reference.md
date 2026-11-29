@@ -1,5 +1,7 @@
 # Reference
 
+`Krypton` is exported as the default export (`export default Krypton`), alongside named exports `{ Krypton, Page, View }`.
+
 ## Krypton.page
 
 $Krypton.page: render \to (context \to context)$
