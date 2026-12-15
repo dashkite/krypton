@@ -1,3 +1,9 @@
 coffee:
   targets:
     - browser
+
+atlas:
+  build: ./build/browser
+  target: []
+  entries:
+    - ./build/browser/test/client/index.js

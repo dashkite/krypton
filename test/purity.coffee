@@ -1,6 +1,5 @@
 import fs from "node:fs/promises"
 import path from "node:path"
-import esbuild from "esbuild"
 import assert from "@dashkite/assert"
 import { test } from "@dashkite/amen"
 
@@ -58,21 +57,19 @@ assertCleanBrowserFile = ( filePath ) ->
   await assertCleanImports filePath, content
 
 export default ->
-  test "Browser ESM Bundle & Artifact Purity", [
+  test "Browser ESM Import Map & Artifact Purity", [
 
-    test "esbuild bundles build/browser/src/index.js cleanly", ->
-      built = await esbuild.build
-        entryPoints: [ "./build/browser/src/index.js" ]
-        bundle: true
-        write: false
-        platform: "browser"
-        conditions: [ "browser", "import", "default" ]
-        format: "esm"
-      assert.equal built.errors.length, 0
-      bundleText = built.outputFiles[ 0 ].text
-      assert ( bundleText.length > 0 ), "Expected non-empty browser bundle"
-      assert !( /@dashkite\/cordoba/.test bundleText ),
-        "Found @dashkite/cordoba in bundled browser output"
+    test "Atlas resolves browser ESM import map without @dashkite/cordoba", ->
+      origin = process.env.ATLAS_URL
+      assert origin?, "Expected ATLAS_URL from genie-atlas test hook"
+      res = await fetch "#{origin}/import-map.json"
+      assert.equal res.status, 200
+      importMap = await res.json()
+      keys = Object.keys ( importMap?.imports ? {})
+      assert ( keys.length > 0 ), "Expected non-empty Atlas browser import map"
+      serialized = JSON.stringify importMap
+      assert !( /@dashkite\/cordoba/.test serialized ),
+        "Found @dashkite/cordoba in resolved browser import map"
 
     test "build/browser/src/**/*.js is browser-clean with no dangling refs", ->
       rootDir = path.resolve "./build/browser/src"

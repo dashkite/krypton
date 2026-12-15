@@ -1,5 +1,3 @@
-import express from "express"
-import esbuild from "esbuild"
 import { test } from "@dashkite/amen"
 import print from "@dashkite/amen-console"
 import { pipe } from "@dashkite/joy/function"
@@ -21,49 +19,20 @@ allPassed = ( node ) ->
     else
       result == true
 
-buildClientBundle = ->
-  built = await esbuild.build
-    entryPoints: [ "build/browser/test/client/index.js" ]
-    bundle: true
-    write: false
-    format: "esm"
-    platform: "browser"
-    conditions: [ "browser", "import", "default" ]
-  built.outputFiles[ 0 ].text
+resolveRunnerUrl = ->
+  origin = process.env.ATLAS_URL
+  if !origin?
+    throw new Error "ATLAS_URL is required (run tests via genie test)"
+  "#{origin}/__runner?entry=/test/client/index.js"
 
-htmlPage = """
-  <!doctype html>
-  <html>
-    <head>
-      <meta charset="utf-8">
-      <script type="module" src="/test.js"></script>
-    </head>
-    <body></body>
-  </html>
-"""
-
-createServer = ( script ) ->
-  application = express()
-  application.get "/", ( request, response ) ->
-    response.type "html"
-    response.send htmlPage
-  application.get "/test.js", ( request, response ) ->
-    response.type "application/javascript"
-    response.send script
-  application.get "/favicon.ico", ( request, response ) ->
-    response.status 204
-    response.end()
-  new Promise ( resolve ) ->
-    server = application.listen 0, -> resolve server
-
-startBrowser = ( port ) ->
+startBrowser = ( runnerUrl ) ->
   run = pipe [
     Mimic.browser
     Mimic.context
     Mimic.page
     Mimic.console Mimic.report.console
     Mimic.error Mimic.report.error
-    Mimic.goto "http://localhost:#{ port }/"
+    Mimic.goto runnerUrl
     Mimic.waitFor ( -> ( window.__test? ) || ( window.__testError? )),
       waitDefaults
     Mimic.evaluate ->
@@ -78,18 +47,15 @@ finishBrowser = pipe [
 ]
 
 runBrowserTests = ->
-  script = await buildClientBundle()
-  server = await createServer script
-  { port } = server.address()
+  runnerUrl = resolveRunnerUrl()
   stack = null
   try
-    stack = await startBrowser port
-    [ rest..., payload ] = stack
+    stack = await startBrowser runnerUrl
+    [ _rest..., payload ] = stack
     payload
   finally
     if stack?
       await finishBrowser stack
-    server.close()
 
 resolveBrowserSuite = ->
   try
