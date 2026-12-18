@@ -5,3 +5,4 @@ node_modules
 .dust-bunny
 
 pnpm-lock.yaml
+.agents/teamwork/
